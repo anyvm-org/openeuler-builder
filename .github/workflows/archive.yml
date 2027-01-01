@@ -1,0 +1,28 @@
+name: "Sync the image archive"
+
+# The confs download the openEuler images from anyvm-org/openeuler-archive.
+# This starts its "Sync upstream images" workflow once a day, about 12 hours
+# before "Watch upstream" (watch.yml) here: a new openEuler release is then in
+# the archive when the watcher derives its URLs. The archive cannot do it on a
+# schedule of its own, GitHub switches that off after 60 days without activity
+# in a repo.
+#
+# Hand-written and only in this builder; not generated from base-builder.
+
+on:
+  schedule:
+    - cron: '20 8 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the sync in openeuler-archive
+        env:
+          # github.token is valid for this repo only. A repository_dispatch
+          # needs contents:write in the other one, which is what VM_TOKEN has.
+          GH_TOKEN: ${{ secrets.VM_TOKEN }}
+        run: gh api repos/anyvm-org/openeuler-archive/dispatches -f event_type=sync
